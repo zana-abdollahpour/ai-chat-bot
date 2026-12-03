@@ -1,11 +1,16 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import OpenAi from 'openai';
 import type { Request, Response } from 'express';
 
 dotenv.config();
+const port = process.env.PORT || 3000;
+const apiKey = process.env.OPENAI_API_KEY;
 
 const app = express();
-const port = process.env.PORT || 3000;
+app.use(express.json());
+
+const client = new OpenAi({ apiKey });
 
 app.get('/', (req: Request, res: Response) => {
   res.send('hi from server!');
@@ -15,6 +20,18 @@ app.get('/api/hello', (req: Request, res: Response) => {
   res.json({
     message: 'Hello from server',
   });
+});
+
+app.post('/api/chat', async (req: Request, res: Response) => {
+  const { prompt } = req.body;
+  const response = await client.responses.create({
+    model: 'gpt-5.4-mini-2026-03-17',
+    input: prompt,
+    temperature: 0.2,
+    max_output_tokens: 400,
+  });
+
+  res.json({ message: response.output_text });
 });
 
 app.listen(port, () => {
