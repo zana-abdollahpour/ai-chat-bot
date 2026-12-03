@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { ChatBot } from '@/components/chat-bot';
 
 export default function App() {
   const [message, setMessage] = useState('');
@@ -16,7 +16,7 @@ export default function App() {
   return (
     <div className="p-4">
       <p className="text-3xl font-bold">{message}</p>
-      <Button>Click me</Button>
+      <ChatBot />
     </div>
   );
 }
