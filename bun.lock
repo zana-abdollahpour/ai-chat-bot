@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "template",
+      "name": "ai-chat-bot",
       "devDependencies": {
         "@types/bun": "latest",
         "concurrently": "^10.1.0",
