@@ -5,11 +5,14 @@
   "private": true,
   "scripts": {
     "typecheck": "bun check",
-    "dev": "bun run index.ts"
+    "dev": "bun run index.ts",
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "peerDependencies": {
     "typescript": "^7"
