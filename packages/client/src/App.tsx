@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
+
 export default function App() {
   const [message, setMessage] = useState('');
 
@@ -11,5 +13,10 @@ export default function App() {
     })();
   }, []);
 
-  return <div>{message}</div>;
+  return (
+    <div className="p-4">
+      <p className="text-3xl font-bold">{message}</p>
+      <Button>Click me</Button>
+    </div>
+  );
 }
