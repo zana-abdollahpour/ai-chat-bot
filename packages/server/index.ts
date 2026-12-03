@@ -12,6 +12,8 @@ app.use(express.json());
 
 const client = new OpenAi({ apiKey });
 
+const conversations = new Map<string, string>();
+
 app.get('/', (req: Request, res: Response) => {
   res.send('hi from server!');
 });
@@ -23,13 +25,17 @@ app.get('/api/hello', (req: Request, res: Response) => {
 });
 
 app.post('/api/chat', async (req: Request, res: Response) => {
-  const { prompt } = req.body;
+  const { prompt, conversationId } = req.body;
+
   const response = await client.responses.create({
     model: 'gpt-5.4-mini-2026-03-17',
     input: prompt,
     temperature: 0.2,
     max_output_tokens: 400,
+    previous_response_id: conversations.get(conversationId),
   });
+
+  conversations.set(conversationId, response.id);
 
   res.json({ message: response.output_text });
 });
