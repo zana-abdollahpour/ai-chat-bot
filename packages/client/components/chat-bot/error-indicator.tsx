@@ -1,3 +1,3 @@
-export function ErrorIndicator({ children }: React.PropsWithChildren) {
-  return <p className="text-red-500">{children}</p>;
+export function ErrorIndicator({ error }: { error: string }) {
+  return error.trim() && <p className="text-red-500">{error}</p>;
 }

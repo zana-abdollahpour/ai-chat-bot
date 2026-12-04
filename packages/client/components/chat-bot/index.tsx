@@ -12,8 +12,8 @@ export function ChatBot() {
     <div>
       <div className="mb-10 flex h-full flex-col gap-3 overflow-y-auto">
         <ChatMessages messages={messages} />
-        {isBotTyping && <TypingIndicator />}
-        {error && <ErrorIndicator>{error}</ErrorIndicator>}
+        <TypingIndicator show={isBotTyping} />
+        <ErrorIndicator error={error} />
       </div>
 
       <ChatInput onSubmit={onSubmit} />

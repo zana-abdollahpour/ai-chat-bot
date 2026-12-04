@@ -8,12 +8,14 @@ function PulsingDot({ className }: { className: string }) {
   );
 }
 
-export function TypingIndicator() {
+export function TypingIndicator({ show }: { show: boolean }) {
   return (
-    <div className="flex gap-1 self-start rounded-xl bg-gray-200 px-3 py-3">
-      <PulsingDot className="delay-0" />
-      <PulsingDot className="delay-200" />
-      <PulsingDot className="delay-400" />
-    </div>
+    show && (
+      <div className="flex gap-1 self-start rounded-xl bg-gray-200 px-3 py-3">
+        <PulsingDot className="delay-0" />
+        <PulsingDot className="delay-200" />
+        <PulsingDot className="delay-400" />
+      </div>
+    )
   );
 }
