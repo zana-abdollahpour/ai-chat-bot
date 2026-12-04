@@ -4,6 +4,7 @@ import { ArrowUp } from 'lucide-react';
 import ky from 'ky';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ChatFormData {
   prompt: string;
@@ -13,15 +14,20 @@ interface ChatResponse {
   message: string;
 }
 
+interface Message {
+  content: string;
+  role: 'user' | 'bot';
+}
+
 export function ChatBot() {
   const conversationId = useRef(crypto.randomUUID());
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const { register, handleSubmit, reset, formState } = useForm<ChatFormData>({
     validate: (data) => data.formValues.prompt.trim().length > 0,
   });
 
   const onSubmit = async (data: ChatFormData) => {
-    setMessages((cur) => [...cur, data.prompt]);
+    setMessages((cur) => [...cur, { content: data.prompt, role: 'user' }]);
 
     reset();
 
@@ -34,7 +40,7 @@ export function ChatBot() {
       })
       .json<ChatResponse>();
 
-    setMessages((cur) => [...cur, response.message]);
+    setMessages((cur) => [...cur, { content: response.message, role: 'bot' }]);
   };
 
   const onClose = (e: React.KeyboardEvent<HTMLFormElement>): void => {
@@ -46,9 +52,19 @@ export function ChatBot() {
 
   return (
     <div>
-      <div>
+      <div className="mb-10 flex flex-col gap-3">
         {messages.map((msg, index) => (
-          <p key={index}>{msg}</p>
+          <p
+            key={index + msg.role}
+            className={cn(
+              'rounded-xl px-3 py-1',
+              msg.role === 'user'
+                ? 'self-end bg-blue-600 text-white'
+                : 'bg-gray-100 text-black'
+            )}
+          >
+            {msg.content}
+          </p>
         ))}
       </div>
 
