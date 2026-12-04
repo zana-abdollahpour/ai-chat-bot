@@ -6,6 +6,7 @@ import ky from 'ky';
 import { Button } from '@/components/ui/button';
 
 import { TypingIndicator } from './typing-indicator';
+import { ErrorIndicator } from './error-indicator';
 import { ChatMessages, type Message } from './chat-messages';
 
 interface ChatFormData {
@@ -66,7 +67,7 @@ export function ChatBot() {
       <div className="mb-10 flex h-full flex-col gap-3 overflow-y-auto">
         <ChatMessages messages={messages} />
         {isBotTyping && <TypingIndicator />}
-        {error && <p className="text-red-500">{error}</p>}
+        {error && <ErrorIndicator>{error}</ErrorIndicator>}
       </div>
 
       <form
