@@ -22,6 +22,7 @@ interface Message {
 
 export function ChatBot() {
   const conversationId = useRef(crypto.randomUUID());
+  const [isBotTyping, setIsBotTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const { register, handleSubmit, reset, formState } = useForm<ChatFormData>({
     validate: (data) => data.formValues.prompt.trim().length > 0,
@@ -29,6 +30,7 @@ export function ChatBot() {
 
   const onSubmit = async (data: ChatFormData) => {
     setMessages((cur) => [...cur, { content: data.prompt, role: 'user' }]);
+    setIsBotTyping(true);
 
     reset();
 
@@ -42,6 +44,7 @@ export function ChatBot() {
       .json<ChatResponse>();
 
     setMessages((cur) => [...cur, { content: response.message, role: 'bot' }]);
+    setIsBotTyping(false);
   };
 
   const onClose = (e: React.KeyboardEvent<HTMLFormElement>): void => {
@@ -67,6 +70,14 @@ export function ChatBot() {
             <ReactMarkdown>{msg.content}</ReactMarkdown>
           </p>
         ))}
+
+        {isBotTyping && (
+          <div className="flex gap-1 self-start rounded-xl bg-gray-200 px-3 py-3">
+            <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-0" />
+            <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-200" />
+            <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-400" />
+          </div>
+        )}
       </div>
 
       <form
