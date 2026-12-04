@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowUp } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
 import ky from 'ky';
 
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 import { TypingIndicator } from './typing-indicator';
+import { ChatMessages, type Message } from './chat-messages';
 
 interface ChatFormData {
   prompt: string;
@@ -17,14 +16,8 @@ interface ChatResponse {
   message: string;
 }
 
-interface Message {
-  content: string;
-  role: 'user' | 'bot';
-}
-
 export function ChatBot() {
   const conversationIdRef = useRef(crypto.randomUUID());
-  const lastMessageRef = useRef<HTMLDivElement>(null);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [error, setError] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -68,43 +61,10 @@ export function ChatBot() {
     }
   };
 
-  const onCopyMessage = (
-    e: React.ClipboardEvent<HTMLParagraphElement>
-  ): void => {
-    const selection = window.getSelection()?.toString().trim();
-    if (selection) {
-      e.preventDefault();
-      e.target;
-      e.clipboardData.setData('text/plain', selection);
-    }
-  };
-
-  useEffect(() => {
-    if (lastMessageRef.current) {
-      lastMessageRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-    return () => {};
-  }, [messages]);
-
   return (
     <div>
       <div className="mb-10 flex h-full flex-col gap-3 overflow-y-auto">
-        {messages.map((msg, index) => (
-          <div
-            {...(index === messages.length - 1 && { ref: lastMessageRef })}
-            onCopy={onCopyMessage}
-            key={index + msg.role}
-            className={cn(
-              'rounded-xl px-3 py-1',
-              msg.role === 'user'
-                ? 'self-end bg-blue-600 text-white'
-                : 'bg-gray-100 text-black'
-            )}
-          >
-            <ReactMarkdown>{msg.content}</ReactMarkdown>
-          </div>
-        ))}
-
+        <ChatMessages messages={messages} />
         {isBotTyping && <TypingIndicator />}
         {error && <p className="text-red-500">{error}</p>}
       </div>
