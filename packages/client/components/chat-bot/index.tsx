@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowUp } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -21,7 +21,8 @@ interface Message {
 }
 
 export function ChatBot() {
-  const conversationId = useRef(crypto.randomUUID());
+  const conversationIdRef = useRef(crypto.randomUUID());
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const { register, handleSubmit, reset, formState } = useForm<ChatFormData>({
@@ -38,7 +39,7 @@ export function ChatBot() {
       .post('/api/chat', {
         json: {
           prompt: data.prompt,
-          conversationId: conversationId.current,
+          conversationId: conversationIdRef.current,
         },
       })
       .json<ChatResponse>();
@@ -53,6 +54,13 @@ export function ChatBot() {
       handleSubmit(onSubmit)();
     }
   };
+
+  useEffect(() => {
+    if (formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+    return () => {};
+  }, [messages]);
 
   return (
     <div>
@@ -83,6 +91,7 @@ export function ChatBot() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={onClose}
+        ref={formRef}
         className="flex flex-col items-end gap-2 rounded-3xl border-2 p-4"
       >
         <textarea
