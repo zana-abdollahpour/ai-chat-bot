@@ -2,11 +2,7 @@ import { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 
 import { cn } from '@/lib/utils';
-
-export interface Message {
-  content: string;
-  role: 'user' | 'bot';
-}
+import type { Message } from './use-chat';
 
 interface ChatMessagesProps {
   messages: Message[];

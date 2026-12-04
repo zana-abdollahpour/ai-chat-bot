@@ -2,10 +2,7 @@ import { ArrowUp } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-
-export interface ChatFormData {
-  prompt: string;
-}
+import type { ChatFormData } from './use-chat';
 
 interface ChatInputProps {
   onSubmit: (data: ChatFormData) => void;
