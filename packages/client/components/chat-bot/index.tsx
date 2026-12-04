@@ -24,28 +24,39 @@ export function ChatBot() {
   const conversationIdRef = useRef(crypto.randomUUID());
   const lastMessageRef = useRef<HTMLDivElement>(null);
   const [isBotTyping, setIsBotTyping] = useState(false);
+  const [error, setError] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const { register, handleSubmit, reset, formState } = useForm<ChatFormData>({
     validate: (data) => data.formValues.prompt.trim().length > 0,
   });
 
   const onSubmit = async (data: ChatFormData) => {
-    setMessages((cur) => [...cur, { content: data.prompt, role: 'user' }]);
-    setIsBotTyping(true);
+    try {
+      setMessages((cur) => [...cur, { content: data.prompt, role: 'user' }]);
+      setIsBotTyping(true);
+      setError('');
 
-    reset({ prompt: '' });
+      reset({ prompt: '' });
 
-    const response = await ky
-      .post('/api/chat', {
-        json: {
-          prompt: data.prompt,
-          conversationId: conversationIdRef.current,
-        },
-      })
-      .json<ChatResponse>();
+      const response = await ky
+        .post('/api/chat', {
+          json: {
+            prompt: data.prompt,
+            conversationId: conversationIdRef.current,
+          },
+        })
+        .json<ChatResponse>();
 
-    setMessages((cur) => [...cur, { content: response.message, role: 'bot' }]);
-    setIsBotTyping(false);
+      setMessages((cur) => [
+        ...cur,
+        { content: response.message, role: 'bot' },
+      ]);
+    } catch (err) {
+      console.error(err);
+      setError('Something went wrong, try again!');
+    } finally {
+      setIsBotTyping(false);
+    }
   };
 
   const onClose = (e: React.KeyboardEvent<HTMLFormElement>): void => {
@@ -99,6 +110,7 @@ export function ChatBot() {
             <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-400" />
           </div>
         )}
+        {error && <p className="text-red-500">{error}</p>}
       </div>
 
       <form
