@@ -55,6 +55,17 @@ export function ChatBot() {
     }
   };
 
+  const onCopyMessage = (
+    e: React.ClipboardEvent<HTMLParagraphElement>
+  ): void => {
+    const selection = window.getSelection()?.toString().trim();
+    if (selection) {
+      e.preventDefault();
+      e.target;
+      e.clipboardData.setData('text/plain', selection);
+    }
+  };
+
   useEffect(() => {
     if (formRef.current) {
       formRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -67,6 +78,7 @@ export function ChatBot() {
       <div className="mb-10 flex flex-col gap-3">
         {messages.map((msg, index) => (
           <p
+            onCopy={onCopyMessage}
             key={index + msg.role}
             className={cn(
               'rounded-xl px-3 py-1',
