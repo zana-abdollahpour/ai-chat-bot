@@ -22,7 +22,7 @@ interface Message {
 
 export function ChatBot() {
   const conversationIdRef = useRef(crypto.randomUUID());
-  const formRef = useRef<HTMLFormElement | null>(null);
+  const lastMessageRef = useRef<HTMLDivElement>(null);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const { register, handleSubmit, reset, formState } = useForm<ChatFormData>({
@@ -33,7 +33,7 @@ export function ChatBot() {
     setMessages((cur) => [...cur, { content: data.prompt, role: 'user' }]);
     setIsBotTyping(true);
 
-    reset();
+    reset({ prompt: '' });
 
     const response = await ky
       .post('/api/chat', {
@@ -67,17 +67,18 @@ export function ChatBot() {
   };
 
   useEffect(() => {
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (lastMessageRef.current) {
+      lastMessageRef.current.scrollIntoView({ behavior: 'smooth' });
     }
     return () => {};
   }, [messages]);
 
   return (
     <div>
-      <div className="mb-10 flex flex-col gap-3">
+      <div className="mb-10 flex h-full flex-col gap-3 overflow-y-auto">
         {messages.map((msg, index) => (
-          <p
+          <div
+            {...(index === messages.length - 1 && { ref: lastMessageRef })}
             onCopy={onCopyMessage}
             key={index + msg.role}
             className={cn(
@@ -88,7 +89,7 @@ export function ChatBot() {
             )}
           >
             <ReactMarkdown>{msg.content}</ReactMarkdown>
-          </p>
+          </div>
         ))}
 
         {isBotTyping && (
@@ -103,11 +104,11 @@ export function ChatBot() {
       <form
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={onClose}
-        ref={formRef}
         className="flex flex-col items-end gap-2 rounded-3xl border-2 p-4"
       >
         <textarea
           {...register('prompt', { required: true })}
+          autoFocus
           maxLength={1000}
           placeholder="Ask Anything..."
           className="w-full resize-none focus:outline-0"
