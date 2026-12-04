@@ -1,18 +1,63 @@
+import { useRef } from 'react';
+import { useForm } from 'react-hook-form';
 import { ArrowUp } from 'lucide-react';
+import ky from 'ky';
+
 import { Button } from '@/components/ui/button';
 
+interface ChatFormData {
+  prompt: string;
+}
+
+interface ChatResponse {
+  message: string;
+}
+
 export function ChatBot() {
+  const conversationId = useRef(crypto.randomUUID());
+  const { register, handleSubmit, reset, formState } = useForm<ChatFormData>({
+    validate: (data) => data.formValues.prompt.trim().length > 0,
+  });
+
+  const onSubmit = async (data: ChatFormData) => {
+    reset();
+    const response = await ky
+      .post('/api/chat', {
+        json: {
+          prompt: data.prompt,
+          conversationId: conversationId.current,
+        },
+      })
+      .json<ChatResponse>();
+    console.log(response);
+  };
+
+  const onClose = (e: React.KeyboardEvent<HTMLFormElement>): void => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(onSubmit)();
+    }
+  };
+
   return (
-    <div className="flex flex-col items-end gap-2 rounded-3xl border-2 p-4">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      onKeyDown={onClose}
+      className="flex flex-col items-end gap-2 rounded-3xl border-2 p-4"
+    >
       <textarea
+        {...register('prompt', { required: true })}
         maxLength={1000}
         placeholder="Ask Anything..."
         className="w-full resize-none focus:outline-0"
       />
 
-      <Button className="aspect-square size-9 rounded-full">
+      <Button
+        disabled={!formState.isValid}
+        className="aspect-square size-9 rounded-full"
+      >
         <ArrowUp />
       </Button>
-    </div>
+    </form>
   );
 }
