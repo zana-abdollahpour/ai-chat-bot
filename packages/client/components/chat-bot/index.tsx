@@ -7,6 +7,8 @@ import ky from 'ky';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+import { TypingIndicator } from './typing-indicator';
+
 interface ChatFormData {
   prompt: string;
 }
@@ -103,13 +105,7 @@ export function ChatBot() {
           </div>
         ))}
 
-        {isBotTyping && (
-          <div className="flex gap-1 self-start rounded-xl bg-gray-200 px-3 py-3">
-            <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-0" />
-            <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-200" />
-            <div className="size-2 animate-pulse rounded-full bg-gray-800 delay-400" />
-          </div>
-        )}
+        {isBotTyping && <TypingIndicator />}
         {error && <p className="text-red-500">{error}</p>}
       </div>
 
