@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ArrowUp } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import ky from 'ky';
 
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,7 @@ export function ChatBot() {
                 : 'bg-gray-100 text-black'
             )}
           >
-            {msg.content}
+            <ReactMarkdown>{msg.content}</ReactMarkdown>
           </p>
         ))}
       </div>
