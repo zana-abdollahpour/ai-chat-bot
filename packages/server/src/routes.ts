@@ -1,11 +1,13 @@
 import express from 'express';
 
-import conversationsRouter from './conversations/router';
 import healthCheckRouter from './health-check/router';
+import conversationsRouter from './conversations/router';
+import productsRouter from './products/router';
 
 const routes = express.Router();
 
-routes.use('/chat', conversationsRouter);
 routes.use('/health-check', healthCheckRouter);
+routes.use('/chat', conversationsRouter);
+routes.use('/products', productsRouter);
 
 export default routes;
