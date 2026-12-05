@@ -17,7 +17,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
     const selection = window.getSelection()?.toString().trim();
     if (selection) {
       e.preventDefault();
-      e.target;
       e.clipboardData.setData('text/plain', selection);
     }
   };
@@ -37,7 +36,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
           onCopy={onCopyMessage}
           key={index + msg.role}
           className={cn(
-            'rounded-xl px-3 py-1',
+            'max-w-md rounded-xl px-3 py-1',
             msg.role === 'user' && 'self-end bg-blue-600 text-white',
             msg.role === 'bot' && 'bg-gray-100 text-black'
           )}
