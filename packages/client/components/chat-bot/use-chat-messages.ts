@@ -1,30 +1,26 @@
 import { useRef, useState } from 'react';
 import ky from 'ky';
 
-export interface Message {
-  content: string;
-  role: 'user' | 'bot';
-}
-
-export interface ChatFormData {
-  prompt: string;
-}
-
-export interface ChatResponse {
-  message: string;
-}
+import { useChatAudio } from './use-chat-audio';
+import type {
+  ChatFormData,
+  ChatResponse,
+  Message,
+} from '@/components/chat-bot/types';
 
 export function useChatMessages() {
   const conversationIdRef = useRef(crypto.randomUUID());
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [error, setError] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
+  const { playPopSound, playNotificationSound } = useChatAudio();
 
   const onSubmit = async (data: ChatFormData) => {
     try {
       setMessages((cur) => [...cur, { content: data.prompt, role: 'user' }]);
       setIsBotTyping(true);
       setError('');
+      playPopSound();
 
       const response = await ky
         .post('/api/chat', {
@@ -39,6 +35,7 @@ export function useChatMessages() {
         ...cur,
         { content: response.message, role: 'bot' },
       ]);
+      playNotificationSound();
     } catch (err) {
       console.error(err);
       setError('Something went wrong, try again!');
