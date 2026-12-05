@@ -3,10 +3,10 @@ import { ErrorIndicator } from './error-indicator';
 import { ChatMessages } from './chat-messages';
 import { ChatInput } from './chat-input';
 
-import { useChat } from './use-chat';
+import { useChatMessages } from './use-chat-messages';
 
 export function ChatBot() {
-  const { messages, isBotTyping, error, onSubmit } = useChat();
+  const { messages, isBotTyping, error, onSubmit } = useChatMessages();
 
   return (
     <div>

@@ -14,7 +14,7 @@ export interface ChatResponse {
   message: string;
 }
 
-export function useChat() {
+export function useChatMessages() {
   const conversationIdRef = useRef(crypto.randomUUID());
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [error, setError] = useState('');
