@@ -1,12 +1,9 @@
 import { useRef, useState } from 'react';
-import ky from 'ky';
+
+import { apiClient } from '@/lib/api-client';
 
 import { useChatAudio } from './use-chat-audio';
-import type {
-  ChatFormData,
-  ChatResponse,
-  Message,
-} from '@/components/chat-bot/types';
+import type { ChatFormData, ChatResponse, Message } from './types';
 
 export function useChatMessages() {
   const conversationIdRef = useRef(crypto.randomUUID());
@@ -22,7 +19,7 @@ export function useChatMessages() {
       setError('');
       playPopSound();
 
-      const response = await ky
+      const response = await apiClient
         .post('/api/chat', {
           json: {
             prompt: data.prompt,
