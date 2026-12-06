@@ -43,6 +43,17 @@ class OpenAIConversationService implements ConversationServicePort {
       message: response.output_text,
     };
   }
+
+  async summarizeProductReviews(prompt: string): Promise<string> {
+    const summaryResponse = await this.client.responses.create({
+      model: 'gpt-5.4-mini-2026-03-17',
+      input: prompt,
+      temperature: 0.2,
+      max_output_tokens: 600,
+    });
+
+    return summaryResponse.output_text;
+  }
 }
 
 export const openAIconversationService = new OpenAIConversationService();

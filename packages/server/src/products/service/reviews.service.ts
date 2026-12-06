@@ -1,6 +1,7 @@
 import type { Review } from '@/src/generated/prisma/client';
 
 import { reviewRepository } from '../repository/review.repository';
+import { conversationService } from '@/src/conversations/service';
 
 class ReviewsService {
   private readonly reviewRepository = reviewRepository;
@@ -19,7 +20,13 @@ class ReviewsService {
       ''
     );
 
-    const summary = 'TODO: summarize with a LLM';
+    const prompt = `
+      Summarize the following customer reviews into a short paragraph,
+      highlighting key themes, both positive and negative:
+      ${joinedReviews}
+    `;
+
+    const summary = await conversationService.summarizeProductReviews(prompt);
 
     return summary;
   }
