@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import ky from 'ky';
+
+import { apiClient } from '@/lib/api-client';
+
+import { StarRating } from './star-rating';
 
 interface GetReviewsResponse {
   summary: string | null;
@@ -23,8 +26,8 @@ export function ReviewList({ productId }: ReviewListProps) {
 
   useEffect(() => {
     const getReviews = async () => {
-      const response = await ky
-        .post(`/api/products/${productId}/reviews`)
+      const response = await apiClient
+        .get(`/api/products/${productId}/reviews`)
         .json<GetReviewsResponse>();
 
       setReviewsData(response);
@@ -38,7 +41,9 @@ export function ReviewList({ productId }: ReviewListProps) {
       {reviewsData?.reviews.map((review) => (
         <div key={review.id}>
           <div className="font-semibold">{review.author}</div>
-          <div>Rating: {review.rating}/5</div>
+          <div>
+            <StarRating value={review.rating} />
+          </div>
           <p className="py-2">{review.content}</p>
         </div>
       ))}
