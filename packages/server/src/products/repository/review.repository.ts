@@ -1,4 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
+import dayjs from 'dayjs';
 
 import { PrismaClient, type Review } from '@/src/generated/prisma/client';
 
@@ -18,6 +19,24 @@ class ReviewRepository {
       where: { productId },
       orderBy: { createdAt: 'desc' },
       take: take,
+    });
+  }
+
+  async storeReviewSummary(productId: number, summary: string) {
+    const now = new Date();
+    const expiresAt = dayjs().add(7, 'days').toDate();
+
+    const upsertData = {
+      content: summary,
+      generatedAt: now,
+      expiresAt: expiresAt,
+      productId: productId,
+    };
+
+    return await this.prismaClient.summary.upsert({
+      where: { id: productId },
+      create: upsertData,
+      update: upsertData,
     });
   }
 }

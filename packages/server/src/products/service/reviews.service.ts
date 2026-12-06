@@ -25,12 +25,14 @@ class ReviewsService {
 
     const prompt = promptTemplate.replace('{{reviews}}', joinedReviews);
 
-    const summary = await this.llmClient.generateText({
+    const { output: summary } = await this.llmClient.generateText({
       model: 'gpt-5.4-mini-2026-03-17',
       prompt: prompt,
       temperature: 0.2,
       maxTokens: 600,
     });
+
+    await reviewRepository.storeReviewSummary(productId, summary);
 
     return summary;
   }
