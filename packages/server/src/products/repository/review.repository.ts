@@ -10,10 +10,14 @@ class ReviewRepository {
     adapter: this.adapter,
   });
 
-  async getProductReviewsById(productId: number): Promise<Review[]> {
+  async getProductReviewsById(
+    productId: number,
+    take?: number
+  ): Promise<Review[]> {
     return await this.prismaClient.review.findMany({
       where: { productId },
       orderBy: { createdAt: 'desc' },
+      take: take,
     });
   }
 }
