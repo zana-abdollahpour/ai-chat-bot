@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import OpenAI from 'openai';
 
-import promptTemplate from '@/src/prompts/chat-bot.txt';
+import promptTemplate from '@/src/llm/prompts/chat-bot.txt';
+import { llmClient } from '@/src/llm/client';
 
 import { conversationRepository } from '../repository';
 import type {
@@ -11,10 +11,16 @@ import type {
 } from './conversation.service.port';
 
 class OpenAIConversationService implements ConversationServicePort {
-  private readonly apiKey = process.env.OPENAI_API_KEY;
-  private readonly client = new OpenAI({ apiKey: this.apiKey });
+  private readonly client = llmClient;
   private readonly parkInfo = fs.readFileSync(
-    path.join(import.meta.dirname, '..', 'prompts', 'wonder-world.md'),
+    path.join(
+      import.meta.dirname,
+      '..',
+      '..',
+      'llm',
+      'prompts',
+      'wonder-world.md'
+    ),
     'utf-8'
   );
   private readonly instructions = promptTemplate.replace(
@@ -26,13 +32,13 @@ class OpenAIConversationService implements ConversationServicePort {
     prompt: string,
     conversationId: string
   ): Promise<ConversationResponse> {
-    const response = await this.client.responses.create({
+    const response = await this.client.generateText({
       model: 'gpt-5.4-mini-2026-03-17',
-      input: prompt,
+      prompt: prompt,
       instructions: this.instructions,
       temperature: 0.2,
-      max_output_tokens: 400,
-      previous_response_id:
+      maxTokens: 400,
+      previousResponseId:
         conversationRepository.getLastResponseId(conversationId),
     });
 
@@ -40,19 +46,19 @@ class OpenAIConversationService implements ConversationServicePort {
 
     return {
       id: response.id,
-      message: response.output_text,
+      message: response.output,
     };
   }
 
   async summarizeProductReviews(prompt: string): Promise<string> {
-    const summaryResponse = await this.client.responses.create({
+    const summaryResponse = await this.client.generateText({
       model: 'gpt-5.4-mini-2026-03-17',
-      input: prompt,
+      prompt: prompt,
       temperature: 0.2,
-      max_output_tokens: 600,
+      maxTokens: 600,
     });
 
-    return summaryResponse.output_text;
+    return summaryResponse.output;
   }
 }
 
