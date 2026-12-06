@@ -13,7 +13,14 @@ class ReviewsService {
     return await this.reviewRepository.getProductReviewsById(productId);
   }
 
-  async getProductReviewsSummaryById(productId: number) {
+  async getProductReviewsSummaryById(productId: number): Promise<string> {
+    const currentSummary =
+      await this.reviewRepository.getProductReviewSummary(productId);
+
+    if (currentSummary && currentSummary.expiresAt >= new Date()) {
+      return currentSummary.content;
+    }
+
     const last10Reviews = await this.reviewRepository.getProductReviewsById(
       productId,
       10
@@ -32,7 +39,7 @@ class ReviewsService {
       maxTokens: 600,
     });
 
-    await reviewRepository.storeReviewSummary(productId, summary);
+    await this.reviewRepository.storeProductReviewSummary(productId, summary);
 
     return summary;
   }

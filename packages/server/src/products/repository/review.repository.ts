@@ -17,7 +17,13 @@ class ReviewRepository {
     });
   }
 
-  async storeReviewSummary(productId: number, summary: string) {
+  async getProductReviewSummary(productId: number) {
+    return await this.prisma.summary.findUnique({
+      where: { productId },
+    });
+  }
+
+  async storeProductReviewSummary(productId: number, summary: string) {
     const now = new Date();
     const expiresAt = dayjs().add(7, 'days').toDate();
 
