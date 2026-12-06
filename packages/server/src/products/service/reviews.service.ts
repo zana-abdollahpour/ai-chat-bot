@@ -1,9 +1,12 @@
 import type { Review } from '@/src/generated/prisma/client';
 
+import { llmClient } from '@/src/llm/client';
+
+import promptTemplate from '../prompts/summarize-reviews.txt';
 import { reviewRepository } from '../repository/review.repository';
-import { conversationService } from '@/src/conversations/service';
 
 class ReviewsService {
+  private readonly llmClient = llmClient;
   private readonly reviewRepository = reviewRepository;
 
   async getProductReviewsById(productId: number): Promise<Review[]> {
@@ -20,13 +23,14 @@ class ReviewsService {
       ''
     );
 
-    const prompt = `
-      Summarize the following customer reviews into a short paragraph,
-      highlighting key themes, both positive and negative:
-      ${joinedReviews}
-    `;
+    const prompt = promptTemplate.replace('{{reviews}}', joinedReviews);
 
-    const summary = await conversationService.summarizeProductReviews(prompt);
+    const summary = await this.llmClient.generateText({
+      model: 'gpt-5.4-mini-2026-03-17',
+      prompt: prompt,
+      temperature: 0.2,
+      maxTokens: 600,
+    });
 
     return summary;
   }

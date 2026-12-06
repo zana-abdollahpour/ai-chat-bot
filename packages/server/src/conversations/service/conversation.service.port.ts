@@ -8,6 +8,4 @@ export interface ConversationServicePort {
     prompt: string,
     conversationId: string
   ): Promise<ConversationResponse>;
-
-  summarizeProductReviews(prompt: string): Promise<string>;
 }

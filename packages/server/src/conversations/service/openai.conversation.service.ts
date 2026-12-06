@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import promptTemplate from '@/src/llm/prompts/chat-bot.txt';
 import { llmClient } from '@/src/llm/client';
 
+import promptTemplate from '../prompts/chat-bot.txt';
 import { conversationRepository } from '../repository';
 import type {
   ConversationResponse,
@@ -11,16 +11,9 @@ import type {
 } from './conversation.service.port';
 
 class OpenAIConversationService implements ConversationServicePort {
-  private readonly client = llmClient;
+  private readonly llmClient = llmClient;
   private readonly parkInfo = fs.readFileSync(
-    path.join(
-      import.meta.dirname,
-      '..',
-      '..',
-      'llm',
-      'prompts',
-      'wonder-world.md'
-    ),
+    path.join(import.meta.dirname, '..', 'prompts', 'wonder-world.md'),
     'utf-8'
   );
   private readonly instructions = promptTemplate.replace(
@@ -32,7 +25,7 @@ class OpenAIConversationService implements ConversationServicePort {
     prompt: string,
     conversationId: string
   ): Promise<ConversationResponse> {
-    const response = await this.client.generateText({
+    const response = await this.llmClient.generateText({
       model: 'gpt-5.4-mini-2026-03-17',
       prompt: prompt,
       instructions: this.instructions,
@@ -48,17 +41,6 @@ class OpenAIConversationService implements ConversationServicePort {
       id: response.id,
       message: response.output,
     };
-  }
-
-  async summarizeProductReviews(prompt: string): Promise<string> {
-    const summaryResponse = await this.client.generateText({
-      model: 'gpt-5.4-mini-2026-03-17',
-      prompt: prompt,
-      temperature: 0.2,
-      maxTokens: 600,
-    });
-
-    return summaryResponse.output;
   }
 }
 
