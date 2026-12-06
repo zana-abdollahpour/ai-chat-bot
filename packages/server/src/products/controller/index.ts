@@ -13,7 +13,10 @@ class ProductsController {
     }
 
     const reviews = await reviewsService.getProductReviewsById(productId);
-    return res.json(reviews);
+    const summary =
+      await reviewsService.getProductReviewsSummaryById(productId);
+
+    return res.json({ summary, reviews });
   }
 
   async summarizeReviews(req: Request, res: Response) {

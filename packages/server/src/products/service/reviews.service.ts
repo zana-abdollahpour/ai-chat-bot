@@ -16,7 +16,9 @@ class ReviewsService {
     return await this.reviewRepository.getProductReviewsById(productId);
   }
 
-  async getProductReviewsSummaryById(productId: number): Promise<string> {
+  async getProductReviewsSummaryById(
+    productId: number
+  ): Promise<string | null> {
     const product = await this.productsService.getProductById(productId);
 
     if (!product) {
@@ -26,8 +28,8 @@ class ReviewsService {
     const currentSummary =
       await this.reviewRepository.getProductReviewSummary(productId);
 
-    if (currentSummary && currentSummary.expiresAt >= new Date()) {
-      return currentSummary.content;
+    if (currentSummary) {
+      return currentSummary;
     }
 
     const lastReviews = await this.reviewRepository.getProductReviewsById(
@@ -36,9 +38,7 @@ class ReviewsService {
     );
 
     if (lastReviews.length === 0) {
-      throw new NotFoundException(
-        `No reviews found to summarize for product with id ${productId}`
-      );
+      return null;
     }
 
     const joinedReviews = lastReviews.reduce(

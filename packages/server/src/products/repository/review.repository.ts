@@ -17,10 +17,16 @@ class ReviewRepository {
     });
   }
 
-  async getProductReviewSummary(productId: number) {
-    return await this.prisma.summary.findUnique({
-      where: { productId },
+  async getProductReviewSummary(productId: number): Promise<string | null> {
+    const summary = await this.prisma.summary.findUnique({
+      where: {
+        productId,
+        AND: [{ productId }, { expiresAt: { gt: new Date() } }],
+      },
+      select: { content: true },
     });
+
+    return summary?.content || null;
   }
 
   async storeProductReviewSummary(productId: number, summary: string) {
