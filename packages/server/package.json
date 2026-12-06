@@ -4,9 +4,14 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "build": "bun run db:generate && bun build ./src/index.ts --outdir ./dist --target bun --minify",
     "start": "bun run src/index.ts",
     "dev": "bun run src/index.ts --watch",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "postinstall": "bunx --bun prisma generate",
+    "db:generate": "bunx --bun prisma generate",
+    "db:migrate": "bunx --bun prisma migrate dev",
+    "db:studio": "bunx --bun prisma studio"
   },
   "devDependencies": {
     "@types/bun": "latest",

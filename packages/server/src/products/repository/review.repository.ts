@@ -1,21 +1,16 @@
-import { PrismaPg } from '@prisma/adapter-pg';
 import dayjs from 'dayjs';
 
-import { PrismaClient, type Review } from '@/src/generated/prisma/client';
+import { type Review } from '@/src/generated/prisma/client';
+import { prisma } from '@/src/database/prisma';
 
 class ReviewRepository {
-  private readonly adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL!,
-  });
-  private readonly prismaClient = new PrismaClient({
-    adapter: this.adapter,
-  });
+  private readonly prisma = prisma;
 
   async getProductReviewsById(
     productId: number,
     take?: number
   ): Promise<Review[]> {
-    return await this.prismaClient.review.findMany({
+    return await this.prisma.review.findMany({
       where: { productId },
       orderBy: { createdAt: 'desc' },
       take: take,
@@ -33,7 +28,7 @@ class ReviewRepository {
       productId: productId,
     };
 
-    return await this.prismaClient.summary.upsert({
+    return await this.prisma.summary.upsert({
       where: { id: productId },
       create: upsertData,
       update: upsertData,
