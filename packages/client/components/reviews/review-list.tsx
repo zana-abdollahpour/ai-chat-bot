@@ -1,8 +1,11 @@
+import { WandSparkles } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ErrorIndicator } from '@/components/common/error-indicator';
 
 import { StarRating } from './star-rating';
-import { ErrorIndicator } from '@/components/common/error-indicator';
-import { useReviewsList } from '@/components/reviews/use-reviews-list';
+import { useReviewsList } from './use-reviews-list';
 
 interface ReviewListProps {
   productId: number;
@@ -29,17 +32,33 @@ export function ReviewList({ productId }: ReviewListProps) {
     return <ErrorIndicator error={error.message} />;
   }
 
+  if (reviewsData?.reviews.length === 0) {
+    return <p>No reviews for this product yet...</p>;
+  }
+
   return (
-    <div className="flex flex-col gap-5">
-      {reviewsData?.reviews.map((review) => (
-        <div key={review.id}>
-          <div className="font-semibold">{review.author}</div>
-          <div>
-            <StarRating value={review.rating} />
+    <div>
+      <div className="mb-5">
+        {reviewsData?.summary ? (
+          <p>{reviewsData.summary}</p>
+        ) : (
+          <Button>
+            <WandSparkles /> Summarize
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-5">
+        {reviewsData?.reviews.map((review) => (
+          <div key={review.id}>
+            <div className="font-semibold">{review.author}</div>
+            <div>
+              <StarRating value={review.rating} />
+            </div>
+            <p className="mx-auto max-w-4xl py-2">{review.content}</p>
           </div>
-          <p className="mx-auto max-w-4xl py-2">{review.content}</p>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
