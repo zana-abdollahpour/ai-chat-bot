@@ -1,35 +1,47 @@
 import { WandSparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorIndicator } from '@/components/common/error-indicator';
 
 import { StarRating } from './star-rating';
+import { ReviewSkeleton } from './review-skeleton';
 import { useReviewsList } from './use-reviews-list';
+import { useGenerateSummary } from './use-generate-summary';
 
 interface ReviewListProps {
   productId: number;
 }
 
 export function ReviewList({ productId }: ReviewListProps) {
-  const { data: reviewsData, isLoading, error } = useReviewsList(productId);
+  const {
+    data: reviewsData,
+    isLoading: areReviewsLoading,
+    error: reviewsError,
+  } = useReviewsList(productId);
 
-  if (isLoading) {
+  const {
+    mutate: handleSummarize,
+    data: newSummary,
+    isPending: isGenerating,
+    error: generatingError,
+  } = useGenerateSummary(productId);
+
+  const currentSummary = reviewsData?.summary || newSummary;
+
+  if (areReviewsLoading) {
     return (
       <div className="flex flex-col gap-5">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="mx-auto flex w-full max-w-4xl flex-col gap-2">
-            <Skeleton className="me-auto h-5 w-20" />
-            <Skeleton className="me-auto h-7 w-40" />
-            <Skeleton className="mx-auto h-36 w-full" />
+            <ReviewSkeleton />
           </div>
         ))}
       </div>
     );
   }
 
-  if (error) {
-    return <ErrorIndicator error={error.message} />;
+  if (reviewsError) {
+    return <ErrorIndicator error={reviewsError.message} />;
   }
 
   if (reviewsData?.reviews.length === 0) {
@@ -39,12 +51,24 @@ export function ReviewList({ productId }: ReviewListProps) {
   return (
     <div>
       <div className="mb-5">
-        {reviewsData?.summary ? (
-          <p>{reviewsData.summary}</p>
+        {currentSummary ? (
+          <p>{currentSummary}</p>
         ) : (
-          <Button>
-            <WandSparkles /> Summarize
-          </Button>
+          <div>
+            <Button disabled={isGenerating} onClick={() => handleSummarize()}>
+              <WandSparkles /> Summarize
+            </Button>
+
+            {isGenerating && (
+              <div className="py-3">
+                <ReviewSkeleton />
+              </div>
+            )}
+
+            {generatingError && (
+              <ErrorIndicator error={generatingError.message} />
+            )}
+          </div>
         )}
       </div>
 
