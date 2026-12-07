@@ -1,5 +1,5 @@
 import { TypingIndicator } from './typing-indicator';
-import { ErrorIndicator } from './error-indicator';
+import { ErrorIndicator } from '../common/error-indicator';
 import { ChatMessages } from './chat-messages';
 import { ChatInput } from './chat-input';
 

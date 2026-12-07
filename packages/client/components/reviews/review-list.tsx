@@ -4,6 +4,7 @@ import { apiClient } from '@/lib/api-client';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { StarRating } from './star-rating';
+import { ErrorIndicator } from '@/components/common/error-indicator';
 
 interface GetReviewsResponse {
   summary: string | null;
@@ -25,6 +26,7 @@ interface ReviewListProps {
 export function ReviewList({ productId }: ReviewListProps) {
   const [reviewsData, setReviewsData] = useState<GetReviewsResponse>();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const getReviews = async () => {
@@ -38,6 +40,7 @@ export function ReviewList({ productId }: ReviewListProps) {
         setReviewsData(response);
       } catch (err) {
         console.error(err);
+        setError('Could not fetch the reviews. Try again!');
       } finally {
         setIsLoading(false);
       }
@@ -58,6 +61,10 @@ export function ReviewList({ productId }: ReviewListProps) {
         ))}
       </div>
     );
+  }
+
+  if (error) {
+    return <ErrorIndicator error={error} />;
   }
 
   return (
