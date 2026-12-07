@@ -1,53 +1,15 @@
-import { useEffect, useState } from 'react';
-
-import { apiClient } from '@/lib/api-client';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { StarRating } from './star-rating';
 import { ErrorIndicator } from '@/components/common/error-indicator';
-
-interface GetReviewsResponse {
-  summary: string | null;
-  reviews: Review[];
-}
-
-interface Review {
-  id: number;
-  author: string;
-  content: string;
-  rating: number;
-  createdAt: string;
-}
+import { useReviewsList } from '@/components/reviews/use-reviews-list';
 
 interface ReviewListProps {
   productId: number;
 }
 
 export function ReviewList({ productId }: ReviewListProps) {
-  const [reviewsData, setReviewsData] = useState<GetReviewsResponse>();
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const getReviews = async () => {
-      try {
-        setIsLoading(true);
-
-        const response = await apiClient
-          .get(`/api/products/${productId}/reviews`)
-          .json<GetReviewsResponse>();
-
-        setReviewsData(response);
-      } catch (err) {
-        console.error(err);
-        setError('Could not fetch the reviews. Try again!');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    getReviews();
-  }, [productId]);
+  const { data: reviewsData, isLoading, error } = useReviewsList(productId);
 
   if (isLoading) {
     return (
@@ -64,7 +26,7 @@ export function ReviewList({ productId }: ReviewListProps) {
   }
 
   if (error) {
-    return <ErrorIndicator error={error} />;
+    return <ErrorIndicator error={error.message} />;
   }
 
   return (
