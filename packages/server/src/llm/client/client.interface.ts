@@ -14,4 +14,5 @@ export interface GenerateTextResult {
 
 export interface LlmClient {
   generateText(options: GenerateTextOptions): Promise<GenerateTextResult>;
+  summarizeText(options: GenerateTextOptions): Promise<GenerateTextResult>;
 }
