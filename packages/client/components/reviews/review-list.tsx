@@ -13,22 +13,12 @@ interface ReviewListProps {
 }
 
 export function ReviewList({ productId }: ReviewListProps) {
-  const {
-    data: reviewsData,
-    isLoading: areReviewsLoading,
-    error: reviewsError,
-  } = useReviewsList(productId);
+  const reviewsQuery = useReviewsList(productId);
+  const summaryMutation = useGenerateSummary(productId);
 
-  const {
-    mutate: handleSummarize,
-    data: newSummary,
-    isPending: isGenerating,
-    error: generatingError,
-  } = useGenerateSummary(productId);
+  const currentSummary = reviewsQuery.data?.summary || summaryMutation.data;
 
-  const currentSummary = reviewsData?.summary || newSummary;
-
-  if (areReviewsLoading) {
+  if (reviewsQuery.isLoading) {
     return (
       <div className="flex flex-col gap-5">
         {Array.from({ length: 3 }).map((_, i) => (
@@ -40,11 +30,11 @@ export function ReviewList({ productId }: ReviewListProps) {
     );
   }
 
-  if (reviewsError) {
-    return <ErrorIndicator error={reviewsError.message} />;
+  if (reviewsQuery.error) {
+    return <ErrorIndicator error={reviewsQuery.error.message} />;
   }
 
-  if (reviewsData?.reviews.length === 0) {
+  if (reviewsQuery.data?.reviews.length === 0) {
     return <p>No reviews for this product yet...</p>;
   }
 
@@ -55,25 +45,28 @@ export function ReviewList({ productId }: ReviewListProps) {
           <p>{currentSummary}</p>
         ) : (
           <div>
-            <Button disabled={isGenerating} onClick={() => handleSummarize()}>
+            <Button
+              disabled={summaryMutation.isPending}
+              onClick={() => summaryMutation.mutate()}
+            >
               <WandSparkles /> Summarize
             </Button>
 
-            {isGenerating && (
+            {summaryMutation.isPending && (
               <div className="py-3">
                 <ReviewSkeleton />
               </div>
             )}
 
-            {generatingError && (
-              <ErrorIndicator error={generatingError.message} />
+            {summaryMutation.error && (
+              <ErrorIndicator error={summaryMutation.error.message} />
             )}
           </div>
         )}
       </div>
 
       <div className="flex flex-col gap-5">
-        {reviewsData?.reviews.map((review) => (
+        {reviewsQuery.data?.reviews.map((review) => (
           <div key={review.id}>
             <div className="font-semibold">{review.author}</div>
             <div>
