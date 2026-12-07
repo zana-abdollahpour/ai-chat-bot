@@ -13,7 +13,7 @@ class OpenAiClient implements LlmClient {
     options: GenerateTextOptions
   ): Promise<GenerateTextResult> {
     const response = await this.client.responses.create({
-      model: options.model,
+      model: options.model || 'gpt-5.4-mini-2026-03-17',
       input: options.prompt,
       temperature: options.temperature,
       max_output_tokens: options.maxTokens,

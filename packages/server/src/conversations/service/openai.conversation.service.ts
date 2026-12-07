@@ -26,7 +26,6 @@ class OpenAIConversationService implements ConversationServicePort {
     conversationId: string
   ): Promise<ConversationResponse> {
     const response = await this.llmClient.generateText({
-      model: 'gpt-5.4-mini-2026-03-17',
       prompt: prompt,
       instructions: this.instructions,
       temperature: 0.2,

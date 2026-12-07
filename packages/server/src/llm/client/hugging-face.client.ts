@@ -9,13 +9,12 @@ import type {
 
 class HuggingFaceClient implements LlmClient {
   private readonly client = new InferenceClient(process.env.HF_TOKEN);
-  private readonly model = 'tinyllama';
 
   async generateText(
     options: GenerateTextOptions
   ): Promise<GenerateTextResult> {
     const output = await this.client.textGeneration({
-      model: this.model,
+      model: options.model || 'facebook/bart-large-cnn',
       inputs: options.prompt,
       provider: 'hf-inference',
     });
@@ -27,7 +26,7 @@ class HuggingFaceClient implements LlmClient {
     options: GenerateTextOptions
   ): Promise<GenerateTextResult> {
     const output = await this.client.summarization({
-      model: this.model,
+      model: options.model || 'facebook/bart-large-cnn',
       inputs: options.prompt,
       provider: 'hf-inference',
     });
